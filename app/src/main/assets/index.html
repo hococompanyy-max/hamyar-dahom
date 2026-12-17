@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>هم‌یار دهم | اپلیکیشن آموزش و مشاوره دهم تجربی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            vazir: ['Vazirmatn', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .app-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .app-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .app-scrollbar::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.28); border-radius: 999px; }
+    .phone-frame {
+      box-shadow: 0 25px 65px -12px rgba(15, 23, 42, 0.35), 0 0 0 10px #0f172a, 0 0 0 12px #334155;
+      border-radius: 2.5rem;
+    }
+    .flashcard-inner {
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flashcard-flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up { animation: slideUp 0.28s ease-out both; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-100 via-teal-50/40 to-indigo-50/50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+  <!-- Desktop View Mode Switcher -->
+  <div class="hidden lg:flex fixed top-4 left-4 z-50 items-center gap-2 bg-white/85 dark:bg-slate-800/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow-lg border border-slate-200/80 dark:border-slate-700 text-xs font-medium">
+    <button id="toggleFrameBtn" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-600 text-white transition hover:bg-teal-700" type="button">
+      <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+      <span>نمای تمام‌صفحه</span>
+    </button>
+    <button id="desktopThemeBtn" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="تغییر تم" type="button">
+      <i data-lucide="moon" class="w-3.5 h-3.5 dark:hidden"></i>
+      <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block"></i>
+    </button>
+  </div>
+
+  <!-- Main Responsive Container -->
+  <div id="outerContainer" class="min-h-screen w-full flex items-center justify-center lg:py-6 lg:px-4 transition-all duration-300">
+    <!-- Android App Shell -->
+    <div id="appShell" class="w-full lg:w-[430px] lg:h-[860px] min-h-screen lg:min-h-0 bg-slate-50 dark:bg-slate-900 flex flex-col relative overflow-hidden lg:phone-frame transition-all duration-300">
+
+      <!-- Simulated Android Status Bar (Visible in phone mode on lg+) -->
+      <div id="statusBar" class="hidden lg:flex items-center justify-between px-6 pt-3 pb-1 text-[11px] font-semibold text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 shrink-0 select-none">
+        <span id="statusTime">۱۴:۲۰</span>
+        <div class="w-20 h-4 bg-slate-900 dark:bg-black rounded-full"></div>
+        <div class="flex items-center gap-1.5">
+          <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+          <i data-lucide="battery-charging" class="w-4 h-4"></i>
+        </div>
+      </div>
+
+      <!-- Top App Bar -->
+      <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 py-3 flex items-center justify-between shrink-0 z-20">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center text-white shadow-md shadow-teal-500/20">
+            <i data-lucide="microscope" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-sm font-extrabold tracking-tight leading-none">هم‌یار دهم</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">آموزش و مشاوره هوشمند تجربی</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="openPomodoroBtn" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-[11px] font-bold hover:bg-amber-100 dark:hover:bg-amber-900/50 transition">
+            <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+            <span id="miniTimerText">پومودورو</span>
+          </button>
+          <button id="mobileThemeBtn" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="حالت شب/روز">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Viewport Content -->
+      <main id="mainContent" class="flex-1 overflow-y-auto app-scrollbar pb-24 px-4 pt-4 space-y-4">
+        <!-- Rendered dynamically by JS -->
+      </main>
+
+      <!-- Android Material 3 Bottom Navigation Bar -->
+      <nav class="absolute lg:absolute bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200/90 dark:border-slate-800 px-2 pt-2 pb-2.5 z-30 flex items-center justify-around">
+        <button data-tab="home" class="nav-btn flex flex-col items-center gap-1 px-2 py-1 rounded-2xl transition flex-1" type="button">
+          <div class="nav-pill px-4 py-1 rounded-full transition flex items-center justify-center">
+            <i data-lucide="home" class="w-5 h-5"></i>
+          </div>
+          <span class="text-[10px] font-bold">خانه</span>
+        </button>
+        <button data-tab="learn" class="nav-btn flex flex-col items-center gap-1 px-2 py-1 rounded-2xl transition flex-1" type="button">
+          <div class="nav-pill px-4 py-1 rounded-full transition flex items-center justify-center">
+            <i data-lucide="book-open-check" class="w-5 h-5"></i>
+          </div>
+          <span class="text-[10px] font-bold">آموزش</span>
+        </button>
+        <button data-tab="quiz" class="nav-btn flex flex-col items-center gap-1 px-2 py-1 rounded-2xl transition flex-1" type="button">
+          <div class="nav-pill px-4 py-1 rounded-full transition flex items-center justify-center">
+            <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+          </div>
+          <span class="text-[10px] font-bold">سنجش</span>
+        </button>
+        <button data-tab="counselor" class="nav-btn flex flex-col items-center gap-1 px-2 py-1 rounded-2xl transition flex-1" type="button">
+          <div class="nav-pill px-4 py-1 rounded-full transition flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <span class="text-[10px] font-bold">مشاور</span>
+        </button>
+        <button data-tab="notebook" class="nav-btn flex flex-col items-center gap-1 px-2 py-1 rounded-2xl transition flex-1" type="button">
+          <div class="nav-pill px-4 py-1 rounded-full transition flex items-center justify-center">
+            <i data-lucide="notebook-pen" class="w-5 h-5"></i>
+          </div>
+          <span class="text-[10px] font-bold">دفترچه</span>
+        </button>
+      </nav>
+
+      <!-- Reusable In-App Modal Container -->
+      <div id="modalOverlay" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div id="modalBox" class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[88vh] flex flex-col animate-slide-up overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+            <h3 id="modalTitle" class="font-bold text-sm">عنوان</h3>
+            <button id="closeModalBtn" type="button" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div id="modalBody" class="p-5 overflow-y-auto app-scrollbar space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 transition-all">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400 dark:text-teal-600 shrink-0"></i>
+        <span id="toastText"></span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Hidden File Input for JSON Backup Restore -->
+  <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden">
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED CURRICULUM DATA (Iranian 10th Grade Experimental Sciences)
+    // =========================================================================
+    const SUBJECTS = {
+      bio: {
+        id: 'bio',
+        name: 'زیست‌شناسی ۱',
+        short: 'زیست',
+        color: '#0d9488',
+        bgClass: 'bg-teal-50 dark:bg-teal-900/25',
+        textClass: 'text-teal-700 dark:text-teal-300',
+        borderClass: 'border-teal-200 dark:border-teal-800',
+        icon: 'dna',
+        chapters: [
+          { id: 'bio1', title: 'فصل ۱: دنیای زنده', meta: '۳ گفتار • مفاهیم پایه', tip: 'مقدمه و تعاریف پایه است؛ برای تسلط بر فصل‌های بعد بسیار کلیدی است.' },
+          { id: 'bio2', title: 'فصل ۲: گوارش و جذب مواد', meta: '۳ گفتار • پربار در کنکور', tip: 'شکل‌های لوله گوارش، حرکات و تنوع گوارش در جانداران را دقیق بررسی کن.' },
+          { id: 'bio3', title: 'فصل ۳: تبادلات گازی', meta: '۳ گفتار • ترکیبی و مهم', tip: 'حجم‌ها و ظرفیت‌های تنفسی و مسیر انتقال گازها در خون را مقایسه‌ای بخوان.' },
+          { id: 'bio4', title: 'فصل ۴: گردش مواد در بدن', meta: '۴ گفتار • مهم‌ترین فصل زیست دهم', tip: 'مراحل چرخه قلبی، صداهای قلب و ساختار رگ‌ها و خون را با رسم شکل یاد بگیر.' },
+          { id: 'bio5', title: 'فصل ۵: تنظیم اسمزی و دفع مواد زائد', meta: '۳ گفتار • تحلیلی', tip: 'مراحل تشکیل ادرار (تراوش، بازجذب، ترشح) و تنوع دفع را با جدول خلاصه کن.' },
+          { id: 'bio6', title: 'فصل ۶: از یاخته تا گیاه', meta: '۳ گفتار • زیست گیاهی', tip: 'متن کتاب درسی و مقایسه سامانه بافتی در ریشه و ساقه تک‌لپه و دولپه مهم است.' },
+          { id: 'bio7', title: 'فصل ۷: جذب و انتقال مواد در گیاهان', meta: '۳ گفتار • زیست گیاهی', tip: 'مسیر انتقال شیره خام و پرورده و جانداران مؤثر در تغذیه گیاهی را مرور کن.' }
+        ]
+      },
+      chem: {
+        id: 'chem',
+        name: 'شیمی ۱',
+        short: 'شیمی',
+        color: '#4f46e5',
+        bgClass: 'bg-indigo-50 dark:bg-indigo-900/25',
+        textClass: 'text-indigo-700 dark:text-indigo-300',
+        borderClass: 'border-indigo-200 dark:border-indigo-800',
+        icon: 'flask-conical',
+        chapters: [
+          { id: 'chem1', title: 'فصل ۱: کیهان، زادگاه الفبای هستی', meta: 'مفاهیم اتمی و جدول تناوبی', tip: 'ساختار اتم، ایزوتوپ‌ها، طیف نشری خطی و آرایش الکترونی را کامل تمرین کن.' },
+          { id: 'chem2', title: 'فصل ۲: ردپای گازها در زندگی', meta: 'استوکیومتری و خواص گازها', tip: 'مهم‌ترین فصل محاسباتی دهم است؛ روزانه ۵ مسئله استوکیومتری حل کن.' },
+          { id: 'chem3', title: 'فصل ۳: آب، آهنگ زندگی', meta: 'محلول‌ها، غلظت و پیوندها', tip: 'محاسبه ppm، مولاریته، نیروهای بین‌مولکولی و انحلال‌پذیری را مسلط شو.' }
+        ]
+      },
+      phys: {
+        id: 'phys',
+        name: 'فیزیک ۱',
+        short: 'فیزیک',
+        color: '#ea580c',
+        bgClass: 'bg-orange-50 dark:bg-orange-900/25',
+        textClass: 'text-orange-700 dark:text-orange-300',
+        borderClass: 'border-orange-200 dark:border-orange-800',
+        icon: 'atom',
+        chapters: [
+          { id: 'phys1', title: 'فصل ۱: فیزیک و اندازه‌گیری', meta: 'یکاها، دقت و چگالی', tip: 'تبدیل یکاهای زنجیره‌ای و مسائل مخلوط در چگالی را سریع و دقیق حل کن.' },
+          { id: 'phys2', title: 'فصل ۲: ویژگی‌های فیزیکی مواد', meta: 'فشار، شناوری و برنولی', tip: 'لوله‌های U شکل و فشار در مایعات همواره جزو سوالات پرتکرار هستند.' },
+          { id: 'phys3', title: 'فصل ۳: کار، انرژی و توان', meta: 'مسئله‌محور و پایه دوازدهم', tip: 'قضیه کار و انرژی جنبشی و پایستگی انرژی مکانیکی را با تمرین زیاد تثبیت کن.' },
+          { id: 'phys4', title: 'فصل ۴: دما و گرما', meta: 'انبساط، گرما و تغییر حالت', tip: 'نمودارهای دما-گرما، دماسنج معیار و روش‌های انتقال گرما را حتماً تحلیل کن.' }
+        ]
+      },
+      math: {
+        id: 'math',
+        name: 'ریاضی ۱',
+        short: 'ریاضی',
+        color: '#db2777',
+        bgClass: 'bg-pink-50 dark:bg-pink-900/25',
+        textClass: 'text-pink-700 dark:text-pink-300',
+        borderClass: 'border-pink-200 dark:border-pink-800',
+        icon: 'sigma',
+        chapters: [
+          { id: 'math1', title: 'فصل ۱: مجموعه، الگو و دنباله', meta: '۴ درس • حسابی و هندسی', tip: 'روابط جمله عمومی و مجموع جملات دنباله‌های حسابی و هندسی را تمرین کن.' },
+          { id: 'math2', title: 'فصل ۲: مثلثات', meta: '۳ درس • پایه یازدهم و دوازدهم', tip: 'نسبت‌های مثلثاتی روی دایره مثلثاتی و اتحادهای پایه را تصویری به خاطر بسپار.' },
+          { id: 'math3', title: 'فصل ۳: توان‌های گویا و عبارت‌های جبری', meta: '۴ درس • محاسبات پایه', tip: 'گویا کردن مخرج و ساده‌سازی رادیکال‌ها سرعت عمل تو را در تمام فصول بالا می‌برد.' },
+          { id: 'math4', title: 'فصل ۴: معادله‌ها و نامعادله‌ها', meta: '۳ درس • سهمی و تعیین علامت', tip: 'تعیین علامت پیش‌نیاز مستقیم دامنه تابع و مشتق در سال‌های آینده است.' },
+          { id: 'math5', title: 'فصل ۵: تابع', meta: '۳ درس • کلیدی‌ترین فصل ریاضی', tip: 'مفهوم دامنه، برد و شناخت توابع خطی، قدرمطلق و جزءصحیح را عمیق یاد بگیر.' },
+          { id: 'math6', title: 'فصل ۶: شمارش بدون شمردن', meta: '۳ درس • جایگشت و ترکیب', tip: 'تفاوت حالت‌هایی که ترتیب مهم است یا نه را با مثال‌های متنوع تشخیص بده.' },
+          { id: 'math7', title: 'فصل ۷: آمار و احتمال', meta: '۳ درس • پایه آمار', tip: 'تعریف فضای نمونه، پیشامدها و متغیرهای کمی و کیفی را به خوبی تمرین کن.' }
+        ]
+      }
+    };
+
+    const QUESTION_BANK = [
+      {
+        id: 'q1', subject: 'bio', chapter: 'فصل ۴: گردش مواد در بدن',
+        text: 'در هر چرخه قلبی انسان، کدام‌یک از رویدادهای زیر دقیقاً هم‌زمان با بسته شدن دریچه‌های سینی (سرخرگی) رخ می‌دهد؟',
+        options: [
+          'شنیده شدن صدای اول قلب (پوم)',
+          'شنیده شدن صدای دوم قلب (تاک)',
+          'شروع انقباض بطن‌ها',
+          'بسته شدن دریچه‌های دولختی و سه‌لختی'
+        ],
+        correct: 1,
+        explanation: 'صدای دوم قلب (کوتاه‌تر و تیزتر، تاک) در ابتدای استراحت عمومی و به علت بسته شدن دریچه‌های سینی در سرخرگ آئورت و ششی شنیده می‌شود.'
+      },
+      {
+        id: 'q2', subject: 'bio', chapter: 'فصل ۲: گوارش و جذب مواد',
+        text: 'بیشترین جذب آب و مواد مغذی حاصل از گوارش در کدام بخش از لوله گوارش انسان انجام می‌شود؟',
+        options: ['معده', 'مری', 'روده باریک', 'روده بزرگ'],
+        correct: 2,
+        explanation: 'روده باریک به کمک چین‌ها، پرزها و ریزپرزها سطح تماس بسیار وسیعی ایجاد کرده و محل اصلی جذب مواد مغذی و بخش عمده آب است.'
+      },
+      {
+        id: 'q3', subject: 'bio', chapter: 'فصل ۳: تبادلات گازی',
+        text: 'نقش اصلی ماده سورفاکتانت ترشح‌شده توسط یاخته‌های نوع دوم دیواره کیسه هوایی چیست؟',
+        options: [
+          'افزایش کشش سطحی آب درون کیسه هوایی',
+          'کاهش کشش سطحی آب و جلوگیری از جمع شدن کیسه‌های هوایی',
+          'تولید پادتن برای نابودی میکروب‌ها',
+          'افزایش سرعت انتشار دی‌اکسید کربن به خون'
+        ],
+        correct: 1,
+        explanation: 'سورفاکتانت یک ماده فسفولیپیدی-پروتئینی است که کشش سطحی لایه نازک آب درون کیسه هوایی را کم می‌کند تا باز شدن شش‌ها در دم آسان‌تر شود.'
+      },
+      {
+        id: 'q4', subject: 'bio', chapter: 'فصل ۵: تنظیم اسمزی و دفع مواد زائد',
+        text: 'در فرآیند تشکیل ادرار در نفرون، کدام فرآیند با مصرف انرژی زیستی (ATP) و برخلاف شیب غلظت نیز می‌تواند انجام شود؟',
+        options: ['فقط تراوش', 'تراوش و بازجذب', 'بازجذب و ترشح', 'فقط تخلیه ادرار'],
+        correct: 2,
+        explanation: 'تراوش یک فرآیند غیرفعال و وابسته به فشار خون است، اما بازجذب و ترشح می‌توانند به‌صورت فعال (انتقال فعال با مصرف ATP) نیز انجام شوند.'
+      },
+      {
+        id: 'q5', subject: 'chem', chapter: 'فصل ۱: کیهان، زادگاه الفبای هستی',
+        text: 'کدام عبارت درباره طیف نشری خطی عنصرها صحیح است؟',
+        options: [
+          'همه عنصرها طیف نشری خطی کاملاً یکسانی دارند.',
+          'طیف نشری خطی مانند اثر انگشت، منحصربه‌فرد هر عنصر است.',
+          'در طیف نشری هیدروژن، تمام طول‌موج‌های نور مرئی دیده می‌شود.',
+          'این طیف تنها از انتقال الکترون از تراز پایین به بالا تولید می‌شود.'
+        ],
+        correct: 1,
+        explanation: 'الگوی انرژی ترازهای الکترونی در هر عنصر متفاوت است، بنابراین نور نشری هنگام بازگشت الکترون به تراز پایین‌تر، طیفی اختصاصی می‌سازد.'
+      },
+      {
+        id: 'q6', subject: 'chem', chapter: 'فصل ۳: آب، آهنگ زندگی',
+        text: 'اگر ۲ گرم نمک در آب حل شود و جرم کل محلول به ۴ کیلوگرم برسد، غلظت نمک برحسب ppm چقدر است؟',
+        options: ['۵۰ ppm', '۲۵۰ ppm', '۵۰۰ ppm', '۲۰۰۰ ppm'],
+        correct: 2,
+        explanation: 'فرمول: ppm = (جرم حل‌شونده / جرم کل محلول) × ۱۰⁶ = (2 / 4000) × 1,000,000 = 500 ppm.'
+      },
+      {
+        id: 'q7', subject: 'chem', chapter: 'فصل ۲: ردپای گازها در زندگی',
+        text: 'در شرایط STP، حجم ۱ مول از هر گاز ایده‌آل تقریباً برابر با چند لیتر است؟',
+        options: ['۱۱.۲ لیتر', '۲۲.۴ لیتر', '۲۴.۵ لیتر', '۴۴.۸ لیتر'],
+        correct: 1,
+        explanation: 'در شرایط استاندارد (دمای ۰ درجه سلسیوس و فشار ۱ اتمسفر)، حجم مولی گازها ۲۲.۴ لیتر بر مول است.'
+      },
+      {
+        id: 'q8', subject: 'phys', chapter: 'فصل ۱: فیزیک و اندازه‌گیری',
+        text: 'چگالی مایعی برابر با 0.8 g/cm³ است. مقدار این چگالی برحسب واحد SI (کیلوگرم بر مترمکعب) کدام است؟',
+        options: ['80', '800', '8000', '0.0008'],
+        correct: 1,
+        explanation: 'برای تبدیل g/cm³ به kg/m³ کافی است عدد را در ۱۰۰۰ ضرب کنیم: 0.8 × 1000 = 800 kg/m³.'
+      },
+      {
+        id: 'q9', subject: 'phys', chapter: 'فصل ۳: کار، انرژی و توان',
+        text: 'جسمی به جرم ۲ کیلوگرم با تندی 6 m/s در حال حرکت است. انرژی جنبشی آن چند ژول است؟',
+        options: ['۱۲ ژول', '۱۸ ژول', '۳۶ ژول', '۷۲ ژول'],
+        correct: 2,
+        explanation: 'از رابطه K = ½ m v² داریم: K = 0.5 × 2 × 6² = 36 J.'
+      },
+      {
+        id: 'q10', subject: 'phys', chapter: 'فصل ۴: دما و گرما',
+        text: 'دمای ۵۰ درجه سلسیوس در مقیاس کلوین تقریباً برابر با کدام گزینه است؟',
+        options: ['223 K', '273 K', '323 K', '373 K'],
+        correct: 2,
+        explanation: 'رابطه تبدیل سلسیوس به کلوین: T = θ + 273 = 50 + 273 = 323 K.'
+      },
+      {
+        id: 'q11', subject: 'math', chapter: 'فصل ۱: مجموعه، الگو و دنباله',
+        text: 'در یک دنباله حسابی با جمله اول 4 و قدرنسبت 3، جمله دهم کدام است؟',
+        options: ['۲۷', '۳۰', '۳۱', '۳۴'],
+        correct: 2,
+        explanation: 'فرمول جمله عمومی: aₙ = a₁ + (n-1)d ⇒ a₁₀ = 4 + 9×3 = 4 + 27 = 31.'
+      },
+      {
+        id: 'q12', subject: 'math', chapter: 'فصل ۴: معادله‌ها و نامعادله‌ها',
+        text: 'اگر دلتا (Δ = b² - 4ac) در یک معادله درجه دوم برابر با صفر باشد، معادله چند ریشه حقیقی دارد؟',
+        options: ['فاقد ریشه حقیقی', 'یک ریشه حقیقی (مضاعف)', 'دو ریشه حقیقی متمایز', 'بی‌نهایت ریشه'],
+        correct: 1,
+        explanation: 'وقتی Δ = 0 باشد، دو ریشه معادله با هم برابر می‌شوند و سهمی بر محور x ها مماس است.'
+      },
+      {
+        id: 'q13', subject: 'math', chapter: 'فصل ۶: شمارش بدون شمردن',
+        text: 'از بین ۵ دانش‌آموز، به چند طریق می‌توان یک تیم دونفره (بدون اهمیت ترتیب) انتخاب کرد؟',
+        options: ['۵', '۱۰', '۲۰', '۲۵'],
+        correct: 1,
+        explanation: 'چون ترتیب اهمیت ندارد از ترکیب استفاده می‌کنیم: C(5,2) = (5×4)/2 = 10.'
+      }
+    ];
+
+    const DEFAULT_FLASHCARDS = [
+      { id: 'fc1', subject: 'bio', front: 'چهار لایه دیواره لوله گوارش از بیرون به داخل کدامند؟', back: '۱) لایه بیرونی (پوستی/صفاق)\n۲) لایه ماهیچه‌ای\n۳) لایه زیرمخاطی\n۴) لایه مخاطی', box: 1 },
+      { id: 'fc2', subject: 'bio', front: 'صداهای اول و دوم قلب به علت بسته شدن کدام دریچه‌هاست؟', back: 'صدای اول (پوم): بسته شدن دولختی و سه‌لختی.\nصدای دوم (تاک): بسته شدن دریچه‌های سینی.', box: 1 },
+      { id: 'fc3', subject: 'chem', front: 'فرمول محاسبه غلظت ppm چیست؟', back: 'ppm = (جرم حل‌شونده ÷ جرم کل محلول) × ۱۰⁶\n(هر دو جرم باید هم‌واحد باشند.)', box: 1 },
+      { id: 'fc4', subject: 'phys', front: 'قضیه کار و انرژی جنبشی را بنویسید.', back: 'کار برآیند نیروهای وارد بر جسم برابر با تغییر انرژی جنبشی آن است:\nW_total = ΔK = ½mv₂² - ½mv₁²', box: 1 },
+      { id: 'fc5', subject: 'math', front: 'فرمول مجموع n جمله اول دنباله حسابی؟', back: 'Sₙ = (n/2) × (a₁ + aₙ)\nیا (n/2) × (2a₁ + (n-1)d)', box: 1 }
+    ];
+
+    const BADGES = [
+      { id: 'first_chapter', title: 'شروع قدرتمند', desc: 'تکمیل اولین فصل درسی', icon: 'rocket', check: s => Object.values(s.chapters).some(c => c.done) },
+      { id: 'quiz_taker', title: 'سنجش‌گر دقیق', desc: 'ثبت اولین آزمون سنجش سطح', icon: 'target', check: s => s.quizHistory.length >= 1 },
+      { id: 'journaler', title: 'نویسنده منظم', desc: 'ثبت حداقل ۲ یادداشت در دفترچه', icon: 'feather', check: s => s.notes.length >= 2 },
+      { id: 'pomodoro_pro', title: 'تمرکز لیزری', desc: 'ثبت حداقل ۲۵ دقیقه پومودورو', icon: 'flame', check: s => s.totalStudyMinutes >= 25 },
+      { id: 'master_mind', title: 'تسلط بالا', desc: 'رسیدن به ۵۰٪ کل فصل‌های دهم', icon: 'trophy', check: s => getOverallProgress(s) >= 50 }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT (Persisted safely in localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'hamyar_dahom_state_v1';
+
+    function createInitialState() {
+      const chapters = {};
+      Object.values(SUBJECTS).forEach(sub => {
+        sub.chapters.forEach(ch => {
+          chapters[ch.id] = { done: false, mastery: 0 }; // mastery: 0=نامشخص, 1=ضعیف, 2=متوسط, 3=عالی
+        });
+      });
+      return {
+        studentName: 'دانش‌آموز دهم تجربی',
+        dailyGoalMinutes: 120,
+        todayMinutes: 0,
+        totalStudyMinutes: 0,
+        streak: 0,
+        xp: 0,
+        activeTab: 'home',
+        activeSubject: 'bio',
+        chapters,
+        todos: [
+          { id: 't1', text: 'مرور گفتار اول فصل ۲ زیست‌شناسی (گوارش)', done: false, tag: 'زیست' },
+          { id: 't2', text: 'حل ۱۰ تست استوکیومتری و تبدیل واحد', done: false, tag: 'شیمی' },
+          { id: 't3', text: 'مرور کارت‌های لایتنر با بازیابی فعال', done: false, tag: 'روش مطالعه' }
+        ],
+        quizHistory: [],
+        notes: [],
+        flashcards: JSON.parse(JSON.stringify(DEFAULT_FLASHCARDS)),
+        chatMessages: [
+          {
+            role: 'bot',
+            text: 'سلام! من مشاور هوشمند هم‌یار دهم هستم. وضعیت پیشرفت فصل‌ها، درصد آزمون‌ها و ساعات مطالعه‌ات رو تحلیل می‌کنم. از دکمه‌های سریع پایین استفاده کن یا سوالت رو بپرس تا با متدهای علمی (پومودورو، لایتنر، فاینمن و بازیابی فعال) راهنماییت کنم.'
+          }
+        ],
+        studyPlan: null,
+        darkMode: false,
+        fullWidthDesktop: false,
+        demoLoaded: false
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        return { ...createInitialState(), ...parsed };
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* Ignore storage quota errors inside sandboxed iframes */ }
+    }
+
+    let state = loadState();
+    let activeQuiz = null;
+    let quizTimerInterval = null;
+    let chartInstances = {};
+    let pomodoroInterval = null;
+    let pomodoroSecondsLeft = 25 * 60;
+    let pomodoroDurationMins = 25;
+    let pomodoroRunning = false;
+    let activeNoteFilter = 'همه';
+    let noteSearchQuery = '';
+    let flashcardState = { subject: 'all', index: 0, flipped: false };
+
+    // =========================================================================
+    // 3. HELPER UTILITIES
+    // =========================================================================
+    function toFaDigits(str) {
+      return String(str).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60).toString().padStart(2, '0');
+      const s = (secs % 60).toString().padStart(2, '0');
+      return toFaDigits(`${m}:${s}`);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getTodayFa() {
+      try {
+        return new Date().toLocaleDateString('fa-IR', { weekday: 'long', day: 'numeric', month: 'long' });
+      } catch {
+        return 'امروز';
+      }
+    }
+
+    function getSubjectProgress(subId) {
+      const chs = SUBJECTS[subId].chapters;
+      const done = chs.filter(c => state.chapters[c.id]?.done).length;
+      return Math.round((done / chs.length) * 100);
+    }
+
+    function getOverallProgress(s = state) {
+      const allIds = Object.keys(s.chapters);
+      if (!allIds.length) return 0;
+      const done = allIds.filter(id => s.chapters[id]?.done).length;
+      return Math.round((done / allIds.length) * 100);
+    }
+
+    function getWeakestSubject() {
+      let weakest = null;
+      let minScore = Infinity;
+      Object.values(SUBJECTS).forEach(sub => {
+        const prog = getSubjectProgress(sub.id);
+        const subQuizzes = state.quizHistory.filter(q => q.subject === sub.id);
+        const quizAvg = subQuizzes.length ? subQuizzes.reduce((a, b) => a + b.percent, 0) / subQuizzes.length : prog;
+        const score = (prog + quizAvg) / 2;
+        if (score < minScore) {
+          minScore = score;
+          weakest = sub;
+        }
+      });
+      return weakest;
+    }
+
+    function getLevelInfo() {
+      const level = Math.floor(state.xp / 150) + 1;
+      const currentLevelXp = state.xp % 150;
+      return { level, currentLevelXp, nextLevelXp: 150, pct: Math.round((currentLevelXp / 150) * 100) };
+    }
+
+    function addXp(amount, message) {
+      state.xp += amount;
+      saveState();
+      if (message) showToast(`${message} (+${toFaDigits(amount)} XP)`);
+    }
+
+    let toastTimer = null;
+    function showToast(text) {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toastText');
+      if (!el || !txt) return;
+      txt.textContent = text;
+      el.classList.remove('hidden');
+      lucide.createIcons();
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+      } catch (e) { /* Audio disabled */ }
+    }
+
+    function destroyCharts() {
+      Object.values(chartInstances).forEach(ch => {
+        if (ch && typeof ch.destroy === 'function') ch.destroy();
+      });
+      chartInstances = {};
+    }
+
+    function openModal(title, htmlContent, onMount) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = htmlContent;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+      lucide.createIcons();
+      if (typeof onMount === 'function') onMount();
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    function applyThemeAndFrame() {
+      document.documentElement.classList.toggle('dark', !!state.darkMode);
+      const shell = document.getElementById('appShell');
+      const statusBar = document.getElementById('statusBar');
+      const toggleBtn = document.getElementById('toggleFrameBtn');
+      if (state.fullWidthDesktop) {
+        shell.classList.remove('lg:w-[430px]', 'lg:h-[860px]', 'lg:phone-frame');
+        shell.classList.add('lg:max-w-5xl', 'lg:h-[92vh]', 'lg:rounded-3xl', 'lg:shadow-2xl', 'lg:border', 'lg:border-slate-200', 'dark:lg:border-slate-800');
+        statusBar.classList.remove('lg:flex');
+        if (toggleBtn) toggleBtn.innerHTML = '<i data-lucide="smartphone" class="w-3.5 h-3.5"></i><span>قاب اندروید</span>';
+      } else {
+        shell.classList.add('lg:w-[430px]', 'lg:h-[860px]', 'lg:phone-frame');
+        shell.classList.remove('lg:max-w-5xl', 'lg:h-[92vh]', 'lg:rounded-3xl', 'lg:shadow-2xl', 'lg:border', 'lg:border-slate-200', 'dark:lg:border-slate-800');
+        statusBar.classList.add('lg:flex');
+        if (toggleBtn) toggleBtn.innerHTML = '<i data-lucide="monitor" class="w-3.5 h-3.5"></i><span>نمای تمام‌صفحه</span>';
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & RENDER ORCHESTRATION
+    // =========================================================================
+    function setTab(tab) {
+      if (quizTimerInterval && tab !== 'quiz') {
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = null;
+      }
+      state.activeTab = tab;
+      saveState();
+      render();
+      document.getElementById('mainContent').scrollTop = 0;
+    }
+
+    function updateNavBar() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        const pill = btn.querySelector('.nav-pill');
+        if (isActive) {
+          btn.classList.add('text-teal-700', 'dark:text-teal-300');
+          btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+          pill.classList.add('bg-teal-100', 'dark:bg-teal-900/50');
+        } else {
+          btn.classList.remove('text-teal-700', 'dark:text-teal-300');
+          btn.classList.add('text-slate-500', 'dark:text-slate-400');
+          pill.classList.remove('bg-teal-100', 'dark:bg-teal-900/50');
+        }
+      });
+    }
+
+    function render() {
+      destroyCharts();
+      updateNavBar();
+      const main = document.getElementById('mainContent');
+      switch (state.activeTab) {
+        case 'home': renderHome(main); break;
+        case 'learn': renderLearn(main); break;
+        case 'quiz': renderQuiz(main); break;
+        case 'counselor': renderCounselor(main); break;
+        case 'notebook': renderNotebook(main); break;
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. TAB 1: HOME DASHBOARD
+    // =========================================================================
+    function renderHome(container) {
+      const overall = getOverallProgress();
+      const lvl = getLevelInfo();
+      const goalPct = Math.min(100, Math.round((state.todayMinutes / state.dailyGoalMinutes) * 100));
+      const dueCards = state.flashcards.filter(c => c.box <= 2).length;
+      const doneTodos = state.todos.filter(t => t.done).length;
+      const unlockedBadges = BADGES.filter(b => b.check(state)).length;
+
+      container.innerHTML = `
+        <div class="animate-slide-up space-y-4">
+          <!-- Hero Card -->
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-teal-600 via-emerald-600 to-teal-700 text-white p-5 shadow-lg shadow-teal-600/20">
+            <div class="flex items-start justify-between relative z-10">
+              <div>
+                <span class="inline-flex items-center gap-1 text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full backdrop-blur-sm">
+                  <i data-lucide="calendar" class="w-3 h-3"></i>
+                  ${getTodayFa()}
+                </span>
+                <h2 class="text-lg font-extrabold mt-2.5">سلام قهرمان تجربی! 👋</h2>
+                <p class="text-xs text-teal-50/90 mt-1">سطح ${toFaDigits(lvl.level)} • ${toFaDigits(state.xp)} امتیاز علمی</p>
+              </div>
+              <div class="bg-white/15 backdrop-blur-md rounded-2xl px-3 py-2 text-center border border-white/15">
+                <div class="flex items-center justify-center gap-1 text-amber-300 font-extrabold text-base">
+                  <i data-lucide="flame" class="w-4 h-4 fill-amber-300"></i>
+                  <span>${toFaDigits(state.streak)}</span>
+                </div>
+                <span class="text-[10px] text-teal-50">روز زنجیره</span>
+              </div>
+            </div>
+
+            <!-- Goal Progress -->
+            <div class="mt-4 relative z-10">
+              <div class="flex justify-between text-[11px] font-medium mb-1.5">
+                <span>هدف مطالعه امروز</span>
+                <span>${toFaDigits(state.todayMinutes)} از ${toFaDigits(state.dailyGoalMinutes)} دقیقه (${toFaDigits(goalPct)}٪)</span>
+              </div>
+              <div class="w-full h-2.5 bg-black/20 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-300 rounded-full transition-all duration-500" style="width:${goalPct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Demo Data Prompt (if clean state) -->
+          ${!state.demoLoaded && state.xp === 0 ? `
+            <div class="rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/70 p-3.5 flex items-center justify-between gap-3">
+              <div class="text-xs">
+                <p class="font-bold text-indigo-800 dark:text-indigo-200">می‌خواهی گزارش‌ها را سریع تست کنی؟</p>
+                <p class="text-[11px] text-indigo-600/90 dark:text-indigo-300/80 mt-0.5">با یک کلیک داده‌های نمونه دهم تجربی بارگذاری می‌شود.</p>
+              </div>
+              <button id="loadDemoBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition shadow-sm">
+                بارگذاری نمونه
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- Quick Action Tiles (Android Style) -->
+          <div class="grid grid-cols-2 gap-3">
+            <button id="quickFlashBtn" type="button" class="bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-3.5 text-right hover:border-teal-400 transition shadow-sm">
+              <div class="flex items-center justify-between">
+                <div class="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-900/40 text-teal-600 dark:text-teal-300 flex items-center justify-center">
+                  <i data-lucide="layers" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300">${toFaDigits(dueCards)} کارت مرور</span>
+              </div>
+              <p class="font-bold text-xs mt-2.5">جعبه لایتنر هوشمند</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">تکرار فاصله‌دار علمی</p>
+            </button>
+
+            <button id="quickQuizBtn" type="button" class="bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-3.5 text-right hover:border-indigo-400 transition shadow-sm">
+              <div class="flex items-center justify-between">
+                <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
+                  <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">${toFaDigits(state.quizHistory.length)} آزمون</span>
+              </div>
+              <p class="font-bold text-xs mt-2.5">سنجش سطح فوری</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">درصد کنکوری + پاسخ تشریحی</p>
+            </button>
+          </div>
+
+          <!-- Subject Readiness Strip -->
+          <div class="bg-white dark:bg-slate-800/90 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-extrabold flex items-center gap-1.5">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 text-teal-600"></i>
+                پیشرفت دروس تخصصی (کل: ${toFaDigits(overall)}٪)
+              </h3>
+              <button data-goto="learn" class="text-[11px] font-bold text-teal-600 dark:text-teal-400" type="button">مشاهده همه</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              ${Object.values(SUBJECTS).map(sub => {
+                const pct = getSubjectProgress(sub.id);
+                return `
+                  <button data-open-subject="${sub.id}" type="button" class="p-2.5 rounded-2xl ${sub.bgClass} border ${sub.borderClass} text-right transition hover:scale-[1.02]">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11px] font-extrabold ${sub.textClass}">${sub.short}</span>
+                      <span class="text-[10px] font-bold text-slate-600 dark:text-slate-300">${toFaDigits(pct)}٪</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-white/80 dark:bg-slate-900/50 rounded-full mt-2 overflow-hidden">
+                      <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background-color:${sub.color}"></div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Daily Study Tasks -->
+          <div class="bg-white dark:bg-slate-800/90 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-extrabold flex items-center gap-1.5">
+                <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i>
+                برنامه امروز (${toFaDigits(doneTodos)}/${toFaDigits(state.todos.length)})
+              </h3>
+              <button id="openBadgesBtn" type="button" class="text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                ${toFaDigits(unlockedBadges)} نشان
+              </button>
+            </div>
+            <div class="space-y-2 mb-3">
+              ${state.todos.map(t => `
+                <div class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800">
+                  <button data-toggle-todo="${t.id}" type="button" class="w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${t.done ? 'bg-teal-600 border-teal-600 text-white' : 'border-slate-300 dark:border-slate-600'}">
+                    ${t.done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                  </button>
+                  <span class="flex-1 text-xs ${t.done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'}">${escapeHtml(t.text)}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 text-slate-500 border border-slate-200/70 dark:border-slate-700">${escapeHtml(t.tag)}</span>
+                  <button data-del-todo="${t.id}" type="button" class="text-slate-400 hover:text-rose-500 transition p-0.5">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+            <form id="addTodoForm" class="flex gap-2">
+              <input id="newTodoInput" type="text" placeholder="افزودن کار جدید (مثلاً حل تمرین فیزیک)..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition shrink-0">افزودن</button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      // Events
+      const loadDemoBtn = document.getElementById('loadDemoBtn');
+      if (loadDemoBtn) loadDemoBtn.addEventListener('click', loadDemoData);
+
+      document.getElementById('quickFlashBtn').addEventListener('click', openFlashcardModal);
+      document.getElementById('quickQuizBtn').addEventListener('click', () => setTab('quiz'));
+      document.getElementById('openBadgesBtn').addEventListener('click', openBadgesModal);
+
+      container.querySelectorAll('[data-goto]').forEach(el => {
+        el.addEventListener('click', () => setTab(el.dataset.goto));
+      });
+      container.querySelectorAll('[data-open-subject]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.activeSubject = el.dataset.openSubject;
+          setTab('learn');
+        });
+      });
+      container.querySelectorAll('[data-toggle-todo]').forEach(el => {
+        el.addEventListener('click', () => {
+          const item = state.todos.find(t => t.id === el.dataset.toggleTodo);
+          if (item) {
+            item.done = !item.done;
+            if (item.done) addXp(10, 'تسک روزانه تکمیل شد!');
+            else saveState();
+            render();
+          }
+        });
+      });
+      container.querySelectorAll('[data-del-todo]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.todos = state.todos.filter(t => t.id !== el.dataset.delTodo);
+          saveState();
+          render();
+        });
+      });
+      document.getElementById('addTodoForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const val = document.getElementById('newTodoInput').value.trim();
+        if (!val) return;
+        state.todos.push({ id: 't' + Date.now(), text: val, done: false, tag: 'شخصی' });
+        saveState();
+        render();
+      });
+    }
+
+    // =========================================================================
+    // 6. TAB 2: LEARN (Courses, Chapters, Mastery, Feynman, Leitner)
+    // =========================================================================
+    function renderLearn(container) {
+      const sub = SUBJECTS[state.activeSubject];
+      const subProg = getSubjectProgress(sub.id);
+      const masteryLabels = ['نامشخص', 'نیاز به مرور', 'متوسط', 'تسلط عالی'];
+      const masteryColors = [
+        'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400',
+        'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
+        'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+        'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+      ];
+
+      container.innerHTML = `
+        <div class="animate-slide-up space-y-4">
+          <!-- Subject Tabs -->
+          <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+            ${Object.values(SUBJECTS).map(s => `
+              <button data-sub="${s.id}" type="button" class="px-3.5 py-2 rounded-2xl text-xs font-bold shrink-0 flex items-center gap-1.5 transition border ${s.id === sub.id ? 'bg-teal-600 text-white border-teal-600 shadow-md shadow-teal-600/20' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+                <i data-lucide="${s.icon}" class="w-3.5 h-3.5"></i>
+                <span>${s.short}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Subject Overview Banner -->
+          <div class="rounded-3xl p-4 ${sub.bgClass} border ${sub.borderClass} flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-extrabold ${sub.textClass}">${sub.name}</h2>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">${toFaDigits(sub.chapters.length)} فصل مصوب • پیشرفت: ${toFaDigits(subProg)}٪</p>
+              <div class="flex gap-2 mt-3">
+                <button id="openSubFlashBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-[11px] font-bold shadow-sm border border-slate-200/70 dark:border-slate-700 flex items-center gap-1">
+                  <i data-lucide="layers" class="w-3.5 h-3.5 text-teal-600"></i>
+                  فلاش‌کارت لایتنر
+                </button>
+                <button id="openFeynmanBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-[11px] font-bold shadow-sm border border-slate-200/70 dark:border-slate-700 flex items-center gap-1">
+                  <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-amber-500"></i>
+                  تکنیک فاینمن
+                </button>
+              </div>
+            </div>
+            <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+              <svg class="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+                <path class="text-white/70 dark:text-slate-800" stroke="currentColor" stroke-width="3.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                <path stroke="${sub.color}" stroke-width="3.5" stroke-dasharray="${subProg}, 100" stroke-linecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              </svg>
+              <span class="absolute text-xs font-extrabold">${toFaDigits(subProg)}٪</span>
+            </div>
+          </div>
+
+          <!-- Chapter Checklist Cards -->
+          <div class="space-y-3">
+            ${sub.chapters.map(ch => {
+              const st = state.chapters[ch.id] || { done: false, mastery: 0 };
+              return `
+                <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-700/80 shadow-sm space-y-2.5">
+                  <div class="flex items-start gap-3">
+                    <button data-toggle-ch="${ch.id}" type="button" class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${st.done ? 'bg-teal-600 border-teal-600 text-white' : 'border-slate-300 dark:border-slate-600'}">
+                      ${st.done ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
+                    </button>
+                    <div class="flex-1 min-w-0">
+                      <h4 class="text-xs font-extrabold ${st.done ? 'text-teal-700 dark:text-teal-300' : ''}">${ch.title}</h4>
+                      <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${ch.meta}</p>
+                      <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1.5 bg-slate-50 dark:bg-slate-900/60 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
+                        <span class="font-bold text-teal-600 dark:text-teal-400">نکته مشاور:</span> ${ch.tip}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-800">
+                    <span class="text-[10px] font-bold text-slate-500">سطح تسلط من:</span>
+                    <div class="flex gap-1">
+                      ${[1, 2, 3].map(lvl => `
+                        <button data-ch-mastery="${ch.id}:${lvl}" type="button" class="px-2 py-0.5 rounded-lg text-[10px] font-bold transition ${st.mastery === lvl ? masteryColors[lvl] + ' ring-1 ring-current' : 'bg-slate-100 dark:bg-slate-900 text-slate-400 hover:text-slate-600'}">
+                          ${masteryLabels[lvl]}
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeSubject = btn.dataset.sub;
+          saveState();
+          render();
+        });
+      });
+      container.querySelectorAll('[data-toggle-ch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleCh;
+          state.chapters[id].done = !state.chapters[id].done;
+          if (state.chapters[id].done) {
+            if (state.chapters[id].mastery === 0) state.chapters[id].mastery = 2;
+            addXp(30, 'یک فصل تکمیل شد!');
+          } else {
+            saveState();
+          }
+          render();
+        });
+      });
+      container.querySelectorAll('[data-ch-mastery]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [id, lvl] = btn.dataset.chMastery.split(':');
+          state.chapters[id].mastery = Number(lvl);
+          saveState();
+          showToast('سطح تسلط فصل به‌روزرسانی شد');
+          render();
+        });
+      });
+      document.getElementById('openSubFlashBtn').addEventListener('click', () => {
+        flashcardState = { subject: sub.id, index: 0, flipped: false };
+        openFlashcardModal();
+      });
+      document.getElementById('openFeynmanBtn').addEventListener('click', () => openFeynmanModal(sub));
+    }
+
+    // =========================================================================
+    // 7. TAB 3: QUIZ / DIAGNOSTIC ASSESSMENT
+    // =========================================================================
+    function renderQuiz(container) {
+      if (activeQuiz && !activeQuiz.finished) {
+        const q = activeQuiz.questions[activeQuiz.index];
+        const chosen = activeQuiz.answers[activeQuiz.index];
+        const pctBar = Math.round(((activeQuiz.index + 1) / activeQuiz.questions.length) * 100);
+
+        container.innerHTML = `
+          <div class="animate-slide-up space-y-4">
+            <div class="flex items-center justify-between bg-white dark:bg-slate-800 rounded-2xl p-3 border border-slate-200 dark:border-slate-700 shadow-sm">
+              <button id="quitQuizBtn" type="button" class="text-xs font-bold text-rose-600 flex items-center gap-1">
+                <i data-lucide="x" class="w-4 h-4"></i> خروج
+              </button>
+              <span class="text-xs font-extrabold">سوال ${toFaDigits(activeQuiz.index + 1)} از ${toFaDigits(activeQuiz.questions.length)}</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                <span id="quizTimerDisplay">${formatTime(activeQuiz.timeLeft)}</span>
+              </span>
+            </div>
+
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-teal-600 transition-all duration-300" style="width:${pctBar}%"></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800/95 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300">${SUBJECTS[q.subject].short} • ${q.chapter}</span>
+              </div>
+              <p class="text-sm font-bold leading-7">${q.text}</p>
+              <div class="space-y-2.5">
+                ${q.options.map((opt, idx) => {
+                  const selected = chosen === idx;
+                  return `
+                    <button data-opt="${idx}" type="button" class="w-full text-right p-3.5 rounded-2xl border text-xs font-semibold transition flex items-center gap-2.5 ${selected ? 'bg-teal-50 dark:bg-teal-900/40 border-teal-500 text-teal-800 dark:text-teal-200 ring-1 ring-teal-500' : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-700 hover:border-teal-300'}">
+                      <span class="w-6 h-6 rounded-lg shrink-0 flex items-center justify-center font-bold ${selected ? 'bg-teal-600 text-white' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700'}">${toFaDigits(idx + 1)}</span>
+                      <span>${opt}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="flex gap-2.5">
+              <button id="prevQBtn" type="button" ${activeQuiz.index === 0 ? 'disabled' : ''} class="px-4 py-3 rounded-2xl bg-slate-200 dark:bg-slate-800 text-xs font-bold disabled:opacity-40">قبلی</button>
+              <button id="clearQBtn" type="button" class="px-3 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300">نزده</button>
+              ${activeQuiz.index < activeQuiz.questions.length - 1
+                ? `<button id="nextQBtn" type="button" class="flex-1 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-md">سوال بعدی</button>`
+                : `<button id="finishQBtn" type="button" class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md">پایان و محاسبه درصد</button>`}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('quitQuizBtn').addEventListener('click', () => {
+          clearInterval(quizTimerInterval);
+          quizTimerInterval = null;
+          activeQuiz = null;
+          render();
+        });
+        container.querySelectorAll('[data-opt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeQuiz.answers[activeQuiz.index] = Number(btn.dataset.opt);
+            render();
+          });
+        });
+        document.getElementById('clearQBtn').addEventListener('click', () => {
+          activeQuiz.answers[activeQuiz.index] = null;
+          render();
+        });
+        document.getElementById('prevQBtn').addEventListener('click', () => {
+          if (activeQuiz.index > 0) { activeQuiz.index--; render(); }
+        });
+        const nextBtn = document.getElementById('nextQBtn');
+        if (nextBtn) nextBtn.addEventListener('click', () => { activeQuiz.index++; render(); });
+        const finBtn = document.getElementById('finishQBtn');
+        if (finBtn) finBtn.addEventListener('click', finishActiveQuiz);
+        return;
+      }
+
+      if (activeQuiz && activeQuiz.finished) {
+        const r = activeQuiz.result;
+        container.innerHTML = `
+          <div class="animate-slide-up space-y-4">
+            <div class="rounded-3xl bg-gradient-to-br from-slate-900 to-teal-900 text-white p-5 text-center shadow-lg">
+              <p class="text-xs text-teal-200 font-semibold">کارنامه سنجش سطح • ${r.subjectLabel}</p>
+              <div class="text-4xl font-extrabold mt-2 ${r.percent >= 50 ? 'text-emerald-300' : 'text-amber-300'}">${toFaDigits(r.percent)}٪</div>
+              <p class="text-[11px] text-slate-300 mt-1">درصد با نمره منفی کنکوری: ((صحیح × ۳ - غلط) ÷ (کل × ۳)) × ۱۰۰</p>
+              <div class="grid grid-cols-3 gap-2 mt-4">
+                <div class="bg-white/10 rounded-2xl p-2"><div class="text-base font-extrabold text-emerald-300">${toFaDigits(r.correct)}</div><div class="text-[10px]">صحیح</div></div>
+                <div class="bg-white/10 rounded-2xl p-2"><div class="text-base font-extrabold text-rose-300">${toFaDigits(r.wrong)}</div><div class="text-[10px]">غلط</div></div>
+                <div class="bg-white/10 rounded-2xl p-2"><div class="text-base font-extrabold text-slate-200">${toFaDigits(r.blank)}</div><div class="text-[10px]">نزده</div></div>
+              </div>
+              <button id="newQuizAfterBtn" type="button" class="mt-4 w-full py-2.5 rounded-2xl bg-white text-slate-900 text-xs font-extrabold">بازگشت و آزمون جدید</button>
+            </div>
+
+            <div class="space-y-3">
+              <h3 class="text-xs font-extrabold">پاسخنامه تشریحی و تحلیل سوالات:</h3>
+              ${activeQuiz.questions.map((q, idx) => {
+                const chosen = activeQuiz.answers[idx];
+                const isOk = chosen === q.correct;
+                const isBlank = chosen === null;
+                return `
+                  <div class="bg-white dark:bg-slate-800/95 rounded-2xl p-4 border ${isOk ? 'border-emerald-300 dark:border-emerald-800' : isBlank ? 'border-slate-200 dark:border-slate-700' : 'border-rose-300 dark:border-rose-800'} space-y-2">
+                    <div class="flex items-center justify-between text-[10px] font-bold">
+                      <span>سوال ${toFaDigits(idx + 1)} • ${q.chapter}</span>
+                      <span class="px-2 py-0.5 rounded-full ${isOk ? 'bg-emerald-100 text-emerald-700' : isBlank ? 'bg-slate-100 text-slate-600' : 'bg-rose-100 text-rose-700'}">
+                        ${isOk ? 'پاسخ درست ✓' : isBlank ? 'نزده' : 'پاسخ غلط ✗'}
+                      </span>
+                    </div>
+                    <p class="text-xs font-bold leading-6">${q.text}</p>
+                    <p class="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">پاسخ صحیح: گزینه ${toFaDigits(q.correct + 1)} — ${q.options[q.correct]}</p>
+                    <p class="text-[11px] text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-900/60 p-2.5 rounded-xl leading-6">${q.explanation}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        document.getElementById('newQuizAfterBtn').addEventListener('click', () => {
+          activeQuiz = null;
+          render();
+        });
+        return;
+      }
+
+      // Quiz Launcher View
+      container.innerHTML = `
+        <div class="animate-slide-up space-y-4">
+          <div class="rounded-3xl bg-gradient-to-l from-indigo-600 to-violet-600 text-white p-5 shadow-lg shadow-indigo-600/20">
+            <h2 class="text-base font-extrabold flex items-center gap-2">
+              <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+              سنجش سطح آموزشی هوشمند
+            </h2>
+            <p class="text-xs text-indigo-100 mt-1.5 leading-6">یک درس را انتخاب کن یا آزمون جامع بزن. نتایج با فرمول واقعی کنکور (نمره منفی) در گزارش عملکردت ذخیره می‌شود.</p>
+          </div>
+
+          <button data-start-quiz="all" type="button" class="w-full p-4 rounded-2xl bg-white dark:bg-slate-800 border-2 border-indigo-500/40 hover:border-indigo-500 shadow-sm flex items-center justify-between transition">
+            <div class="text-right">
+              <p class="text-sm font-extrabold text-indigo-700 dark:text-indigo-300">آزمون جامع دهم تجربی</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">ترکیبی از زیست، شیمی، فیزیک و ریاضی (${toFaDigits(QUESTION_BANK.length)} سوال)</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="play" class="w-5 h-5"></i>
+            </div>
+          </button>
+
+          <div class="grid grid-cols-2 gap-3">
+            ${Object.values(SUBJECTS).map(sub => {
+              const count = QUESTION_BANK.filter(q => q.subject === sub.id).length;
+              return `
+                <button data-start-quiz="${sub.id}" type="button" class="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-teal-400 text-right shadow-sm transition">
+                  <div class="w-9 h-9 rounded-xl ${sub.bgClass} ${sub.textClass} flex items-center justify-center mb-2">
+                    <i data-lucide="${sub.icon}" class="w-5 h-5"></i>
+                  </div>
+                  <p class="text-xs font-extrabold">${sub.name}</p>
+                  <p class="text-[10px] text-slate-500 mt-0.5">${toFaDigits(count)} سوال استاندارد</p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="bg-white dark:bg-slate-800/90 rounded-3xl p-4 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <h3 class="text-xs font-extrabold flex items-center gap-1.5">
+              <i data-lucide="history" class="w-4 h-4 text-slate-500"></i>
+              تاریخچه آخرین آزمون‌ها
+            </h3>
+            ${state.quizHistory.length === 0 ? `
+              <p class="text-[11px] text-slate-400 text-center py-4">هنوز آزمونی ثبت نشده است. اولین سنجش سطح خود را شروع کن!</p>
+            ` : state.quizHistory.slice(-5).reverse().map(h => `
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 text-xs">
+                <div>
+                  <span class="font-bold">${h.subjectLabel}</span>
+                  <span class="text-[10px] text-slate-400 mr-2">${h.date}</span>
+                </div>
+                <span class="font-extrabold px-2 py-0.5 rounded-lg ${h.percent >= 50 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'}">${toFaDigits(h.percent)}٪</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-start-quiz]').forEach(btn => {
+        btn.addEventListener('click', () => startQuiz(btn.dataset.startQuiz));
+      });
+    }
+
+    function startQuiz(subjectId) {
+      const qs = subjectId === 'all' ? [...QUESTION_BANK] : QUESTION_BANK.filter(q => q.subject === subjectId);
+      activeQuiz = {
+        subject: subjectId,
+        subjectLabel: subjectId === 'all' ? 'جامع دهم تجربی' : SUBJECTS[subjectId].name,
+        questions: qs,
+        answers: Array(qs.length).fill(null),
+        index: 0,
+        timeLeft: qs.length * 60,
+        finished: false,
+        result: null
+      };
+      clearInterval(quizTimerInterval);
+      quizTimerInterval = setInterval(() => {
+        if (!activeQuiz || activeQuiz.finished) { clearInterval(quizTimerInterval); return; }
+        activeQuiz.timeLeft--;
+        const el = document.getElementById('quizTimerDisplay');
+        if (el) el.textContent = formatTime(activeQuiz.timeLeft);
+        if (activeQuiz.timeLeft <= 0) finishActiveQuiz();
+      }, 1000);
+      render();
+    }
+
+    function finishActiveQuiz() {
+      clearInterval(quizTimerInterval);
+      quizTimerInterval = null;
+      let correct = 0, wrong = 0, blank = 0;
+      activeQuiz.questions.forEach((q, i) => {
+        const a = activeQuiz.answers[i];
+        if (a === null) blank++;
+        else if (a === q.correct) correct++;
+        else wrong++;
+      });
+      const total = activeQuiz.questions.length;
+      const rawPct = total > 0 ? ((correct * 3 - wrong) / (total * 3)) * 100 : 0;
+      const percent = Math.round(rawPct);
+
+      const record = {
+        id: 'qh' + Date.now(),
+        subject: activeQuiz.subject,
+        subjectLabel: activeQuiz.subjectLabel,
+        correct, wrong, blank, total, percent,
+        date: getTodayFa()
+      };
+      state.quizHistory.push(record);
+      activeQuiz.finished = true;
+      activeQuiz.result = record;
+      playChime();
+      addXp(Math.max(15, correct * 10), `آزمون ثبت شد (${toFaDigits(percent)}٪)`);
+      render();
+    }
+
+    // =========================================================================
+    // 8. TAB 4: SMART ACADEMIC COUNSELOR & PLANNER
+    // =========================================================================
+    function renderCounselor(container) {
+      const quickPrompts = [
+        'الان روی کدام درس تمرکز کنم؟',
+        'روش مطالعه زیست دهم',
+        'برنامه پومودورو و تمرکز',
+        'چطور استرس امتحان را کم کنم؟',
+        'روش فاینمن و لایتنر چیست؟'
+      ];
+
+      container.innerHTML = `
+        <div class="animate-slide-up space-y-4">
+          <!-- Interactive Weekly Plan Builder -->
+          <div class="bg-white dark:bg-slate-800/90 rounded-3xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+            <h3 class="text-xs font-extrabold flex items-center gap-1.5 text-teal-700 dark:text-teal-300">
+              <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+              برنامه‌ساز هوشمند هفتگی
+            </h3>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] text-slate-500 block mb-1">ساعت مطالعه روزانه</label>
+                <select id="planHoursSelect" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                  <option value="2">۲ ساعت (پایه)</option>
+                  <option value="4" selected>۴ ساعت (استاندارد)</option>
+                  <option value="6">۶ ساعت (پیشرفته)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] text-slate-500 block mb-1">هدف اصلی</label>
+                <select id="planGoalSelect" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                  <option value="exam">نمره ۲۰ مدرسه</option>
+                  <option value="konkoor">تست‌زنی و پایه کنکور</option>
+                  <option value="review">جمع‌بندی و رفع اشکال</option>
+                </select>
+              </div>
+            </div>
+            <button id="generatePlanBtn" type="button" class="w-full py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">تولید برنامه هوشمند بر اساس ضعف‌های من</button>
+            ${state.studyPlan ? `
+              <div class="bg-teal-50 dark:bg-teal-900/25 border border-teal-200 dark:border-teal-800/60 rounded-2xl p-3 text-[11px] space-y-1.5 leading-6">
+                <p class="font-extrabold text-teal-800 dark:text-teal-200">${state.studyPlan.title}</p>
+                ${state.studyPlan.rows.map(r => `<p>• ${r}</p>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Smart Counselor Chat -->
+          <div class="bg-white dark:bg-slate-800/90 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-slate-50/70 dark:bg-slate-900/50">
+              <div class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-xs font-extrabold">مشاور تحصیلی هوشمند</h3>
+                <p class="text-[10px] text-emerald-600 dark:text-emerald-400">متصل به داده‌های واقعی روند تحصیل تو</p>
+              </div>
+            </div>
+
+            <div id="chatBox" class="p-3.5 space-y-2.5 max-h-72 overflow-y-auto app-scrollbar">
+              ${state.chatMessages.map(m => `
+                <div class="flex ${m.role === 'user' ? 'justify-start' : 'justify-end'}">
+                  <div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-6 whitespace-pre-line ${m.role === 'user' ? 'bg-teal-600 text-white rounded-br-md' : 'bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-bl-md border border-slate-200/60 dark:border-slate-700'}">${escapeHtml(m.text)}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="px-3 py-2 border-t border-slate-100 dark:border-slate-800 flex gap-1.5 overflow-x-auto no-scrollbar">
+              ${quickPrompts.map(p => `
+                <button data-qprompt="${escapeHtml(p)}" type="button" class="shrink-0 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold hover:bg-indigo-100 transition">${p}</button>
+              `).join('')}
+            </div>
+
+            <form id="chatForm" class="p-3 border-t border-slate-100 dark:border-slate-800 flex gap-2">
+              <input id="chatInput" type="text" placeholder="سوال مشاوره‌ای خود را بنویس..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0 flex items-center gap-1">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      const chatBox = document.getElementById('chatBox');
+      if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+
+      document.getElementById('generatePlanBtn').addEventListener('click', () => {
+        const hrs = Number(document.getElementById('planHoursSelect').value);
+        const goal = document.getElementById('planGoalSelect').value;
+        const weak = getWeakestSubject();
+        const goalName = goal === 'exam' ? 'نمره ۲۰ مدرسه' : goal === 'konkoor' ? 'پایه‌سازی کنکور' : 'جمع‌بندی';
+        state.studyPlan = {
+          title: `برنامه پیشنهادی روزانه (${toFaDigits(hrs)} ساعت) • هدف: ${goalName}`,
+          rows: [
+            `بلوک ۱ (${toFaDigits(Math.round(hrs * 0.4 * 60))} دقیقه): تمرکز ویژه روی «${weak.name}» (درس نیازمند توجه بیشتر).`,
+            `بلوک ۲ (${toFaDigits(Math.round(hrs * 0.3 * 60))} دقیقه): مطالعه مفهومی زیست‌شناسی + بررسی شکل‌های کتاب درسی.`,
+            `بلوک ۳ (${toFaDigits(Math.round(hrs * 0.2 * 60))} دقیقه): حل تمرین/تست زمان‌دار فیزیک یا ریاضی.`,
+            `بلوک ۴ (${toFaDigits(Math.round(hrs * 0.1 * 60))} دقیقه): مرور لایتنر شبانه و ثبت خلاصه در دفترچه.`
+          ]
+        };
+        addXp(15, 'برنامه هوشمند ساخته شد!');
+        render();
+      });
+
+      container.querySelectorAll('[data-qprompt]').forEach(btn => {
+        btn.addEventListener('click', () => handleChatSubmit(btn.dataset.qprompt));
+      });
+      document.getElementById('chatForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const val = document.getElementById('chatInput').value.trim();
+        if (!val) return;
+        handleChatSubmit(val);
+      });
+    }
+
+    function handleChatSubmit(text) {
+      state.chatMessages.push({ role: 'user', text });
+      const weak = getWeakestSubject();
+      const overall = getOverallProgress();
+      let reply = '';
+      const q = text.toLowerCase();
+
+      if (q.includes('کدام درس') || q.includes('تمرکز') || q.includes('ضعف')) {
+        reply = `بر اساس داده‌های فعلی تو (پیشرفت کل: ${toFaDigits(overall)}٪)، درس «${weak.name}» الان پایین‌ترین درصد پیشرفت/آزمون رو داره. پیشنهاد می‌کنم امروز ۴۰٪ زمانت رو به یکی از فصل‌های نیمه‌تمام ${weak.short} اختصاص بدی و بعد یک سنجش سطح کوتاه بزنی.`;
+      } else if (q.includes('زیست')) {
+        reply = 'بهترین متد روز برای زیست دهم:\n۱. ابتدا روخوانی کلی + بررسی دقیق تمام شکل‌ها و قیدها (برخی، بیشتر، همه).\n۲. روش بازیابی فعال (کتاب را ببند و هرچه یادت هست روی کاغذ بیاور).\n۳. تست آموزشی بلافاصله بعد از هر گفتار و یادداشت نکات در دفترچه.';
+      } else if (q.includes('پومودورو') || q.includes('تمرکز')) {
+        reply = 'تکنیک پومودورو: ۲۵ دقیقه مطالعه عمیق بدون گوشی، ۵ دقیقه استراحت کوتاه. بعد از ۴ پومودورو یک استراحت ۱۵ تا ۳۰ دقیقه‌ای داشته باش. می‌تونی از دکمه «پومودورو» بالای اپلیکیشن هم استفاده کنی تا دقایق مطالعه‌ات خودکار در گزارش ثبت بشه!';
+      } else if (q.includes('استرس') || q.includes('امتحان')) {
+        reply = 'برای کاهش استرس امتحان:\n• روش تنفس ۴-۷-۸ (۴ ثانیه دم، ۷ ثانیه حبس، ۸ ثانیه بازدم).\n• به جای شب‌امتحان خوانی، مرور فاصله‌دار (لایتنر) انجام بده.\n• هر شب ۷ تا ۸ ساعت خواب باکیفیت برای تثبیت حافظه ضروریه.';
+      } else if (q.includes('فاینمن') || q.includes('لایتنر')) {
+        reply = '• تکنیک فاینمن: یک مبحث سخت را طوری به زبان ساده توضیح بده که انگار برای دانش‌آموز کلاس ششم شرح می‌دی. هرجا گیر کردی یعنی همون‌جا نیاز به مطالعه مجدد داری.\n• جعبه لایتنر (تکرار فاصله‌دار): کارت‌هایی که بلدی به جعبه‌های بالاتر می‌روند و دیرتر مرور می‌شوند تا مغزت انرژی‌اش را روی نقاط ضعف بگذارد.';
+      } else {
+        reply = `نکته مشاوره‌ای هوشمند: تا الان ${toFaDigits(state.totalStudyMinutes)} دقیقه مطالعه پومودورو و ${toFaDigits(state.quizHistory.length)} آزمون ثبت کردی. برای پیشرفت پایدار، ترکیب «مطالعه مفهومی + تکنیک فاینمن + مرور لایتنر + سنجش سطح هفتگی» بهترین نتیجه را در دهم تجربی می‌دهد. اگر درباره درس خاصی سوال داری نامش را بنویس!`;
+      }
+
+      state.chatMessages.push({ role: 'bot', text: reply });
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 9. TAB 5: NOTEBOOK, REPORTS & BACKUP
+    // =========================================================================
+    function renderNotebook(container) {
+      const avgQuiz = state.quizHistory.length
+        ? Math.round(state.quizHistory.reduce((a, b) => a + b.percent, 0) / state.quizHistory.length)
+        : 0;
+      const doneChapters = Object.values(state.chapters).filter(c => c.done).length;
+      const totalChapters = Object.keys(state.chapters).length;
+
+      const tags = ['همه', 'زیست', 'شیمی', 'فیزیک', 'ریاضی', 'فاینمن', 'اشکال‌یابی'];
+      const filteredNotes = state.notes.filter(n => {
+        const matchTag = activeNoteFilter === 'همه' || n.tag === activeNoteFilter;
+        const matchSearch = !noteSearchQuery || n.title.includes(noteSearchQuery) || n.body.includes(noteSearchQuery);
+        return matchTag && matchSearch;
+      });
+
+      container.innerHTML = `
+        <div class="animate-slide-up space-y-4">
+          <!-- KPI Summary Row -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-3 border border-slate-200 dark:border-slate-700 text-center shadow-sm">
+              <div class="text-base font-extrabold text-teal-600 dark:text-teal-400">${toFaDigits(doneChapters)}/${toFaDigits(totalChapters)}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">فصل تکمیل‌شده</div>
+            </div>
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-3 border border-slate-200 dark:border-slate-700 text-center shadow-sm">
+              <div class="text-base font-extrabold text-indigo-600 dark:text-indigo-400">${toFaDigits(avgQuiz)}٪</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">میانگین آزمون</div>
+            </div>
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-3 border border-slate-200 dark:border-slate-700 text-center shadow-sm">
+              <div class="text-base font-extrabold text-amber-600 dark:text-amber-400">${toFaDigits(state.totalStudyMinutes)}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">دقیقه مطالعه</div>
+            </div>
+          </div>
+
+          <!-- Progress Report Charts -->
+          <div class="bg-white dark:bg-slate-800/90 rounded-3xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold flex items-center gap-1.5">
+                <i data-lucide="bar-chart-2" class="w-4 h-4 text-teal-600"></i>
+                گزارش پیشرفت دروس و آزمون‌ها
+              </h3>
+              <button id="exportCsvBtn" type="button" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 transition flex items-center gap-1">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> خروجی CSV
+              </button>
+            </div>
+            <div class="relative h-48">
+              <canvas id="subjectProgressChart"></canvas>
+            </div>
+            ${state.quizHistory.length > 0 ? `
+              <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                <p class="text-[11px] font-bold text-slate-500 mb-2">روند درصد آزمون‌های ثبت‌شده:</p>
+                <div class="relative h-40">
+                  <canvas id="quizTrendChart"></canvas>
+                </div>
+              </div>
+            ` : `
+              <p class="text-[11px] text-slate-400 text-center pt-1">برای نمایش نمودار روند درصد آزمون‌ها، یک آزمون بده یا داده نمونه را بارگذاری کن.</p>
+            `}
+          </div>
+
+          <!-- Study Journal (دفترچه روند تحصیل) -->
+          <div class="bg-white dark:bg-slate-800/90 rounded-3xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold flex items-center gap-1.5">
+                <i data-lucide="notebook-pen" class="w-4 h-4 text-emerald-600"></i>
+                دفترچه روند تحصیل (${toFaDigits(state.notes.length)})
+              </h3>
+              <button id="addNoteBtn" type="button" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> یادداشت جدید
+              </button>
+            </div>
+
+            <input id="noteSearchInput" type="text" value="${escapeHtml(noteSearchQuery)}" placeholder="جستجو در یادداشت‌ها..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+
+            <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              ${tags.map(t => `
+                <button data-note-filter="${t}" type="button" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold transition ${activeNoteFilter === t ? 'bg-teal-600 text-white' : 'bg-slate-100 dark:bg-slate-900 text-slate-500'}">${t}</button>
+              `).join('')}
+            </div>
+
+            <div class="space-y-2.5">
+              ${filteredNotes.length === 0 ? `
+                <p class="text-[11px] text-slate-400 text-center py-4">یادداشتی با این فیلتر پیدا نشد.</p>
+              ` : filteredNotes.slice().reverse().map(n => `
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 space-y-1.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300">${escapeHtml(n.tag)}</span>
+                      <h4 class="text-xs font-extrabold mt-1">${escapeHtml(n.title)}</h4>
+                    </div>
+                    <button data-del-note="${n.id}" type="button" class="text-slate-400 hover:text-rose-500 p-1">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                  <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-6 whitespace-pre-line">${escapeHtml(n.body)}</p>
+                  <p class="text-[9px] text-slate-400">${n.date}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Backup & Restore Center -->
+          <div class="bg-white dark:bg-slate-800/90 rounded-3xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+            <h3 class="text-xs font-extrabold flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600"></i>
+              پشتیبان‌گیری و بازیابی اطلاعات (Backup)
+            </h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-5">تمام یادداشت‌ها، پیشرفت فصل‌ها، آزمون‌ها و کارت‌های لایتنر را در یک فایل JSON ذخیره کن تا هر زمان خواستی بازیابی کنی.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="downloadBackupBtn" type="button" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="download" class="w-4 h-4"></i> دانلود بکاپ
+              </button>
+              <button id="restoreBackupBtn" type="button" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition border border-slate-200 dark:border-slate-700">
+                <i data-lucide="upload" class="w-4 h-4"></i> بازیابی فایل
+              </button>
+              <button id="copyBackupBtn" type="button" class="py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold flex items-center justify-center gap-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> کپی کد بکاپ
+              </button>
+              <button id="resetAllBtn" type="button" class="py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 text-[11px] font-bold flex items-center justify-center gap-1">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> بازنشانی
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Init Charts
+      initNotebookCharts();
+
+      // Events
+      document.getElementById('addNoteBtn').addEventListener('click', () => openAddNoteModal());
+      document.getElementById('noteSearchInput').addEventListener('input', e => {
+        noteSearchQuery = e.target.value;
+        render();
+      });
+      container.querySelectorAll('[data-note-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeNoteFilter = btn.dataset.noteFilter;
+          render();
+        });
+      });
+      container.querySelectorAll('[data-del-note]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.notes = state.notes.filter(n => n.id !== btn.dataset.delNote);
+          saveState();
+          showToast('یادداشت حذف شد');
+          render();
+        });
+      });
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCsvReport);
+      document.getElementById('downloadBackupBtn').addEventListener('click', downloadJsonBackup);
+      document.getElementById('restoreBackupBtn').addEventListener('click', () => {
+        document.getElementById('importBackupInput').click();
+      });
+      document.getElementById('copyBackupBtn').addEventListener('click', copyBackupToClipboard);
+      document.getElementById('resetAllBtn').addEventListener('click', openResetConfirmModal);
+    }
+
+    function initNotebookCharts() {
+      if (typeof Chart === 'undefined') return;
+      const isDark = state.darkMode;
+      const textColor = isDark ? '#cbd5e1' : '#475569';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.25)';
+
+      const barCtx = document.getElementById('subjectProgressChart');
+      if (barCtx) {
+        chartInstances.bar = new Chart(barCtx, {
+          type: 'bar',
+          data: {
+            labels: Object.values(SUBJECTS).map(s => s.short),
+            datasets: [{
+              label: 'درصد پیشرفت فصل‌ها',
+              data: Object.values(SUBJECTS).map(s => getSubjectProgress(s.id)),
+              backgroundColor: Object.values(SUBJECTS).map(s => s.color),
+              borderRadius: 10,
+              barPercentage: 0.58
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { color: textColor, font: { family: 'Vazirmatn', size: 10 } }, grid: { color: gridColor } },
+              x: { ticks: { color: textColor, font: { family: 'Vazirmatn', size: 11, weight: 'bold' } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      const lineCtx = document.getElementById('quizTrendChart');
+      if (lineCtx && state.quizHistory.length > 0) {
+        chartInstances.line = new Chart(lineCtx, {
+          type: 'line',
+          data: {
+            labels: state.quizHistory.map((h, i) => `آزمون ${toFaDigits(i + 1)}`),
+            datasets: [{
+              label: 'درصد کنکوری',
+              data: state.quizHistory.map(h => h.percent),
+              borderColor: '#4f46e5',
+              backgroundColor: 'rgba(79, 70, 229, 0.14)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { suggestedMin: 0, suggestedMax: 100, ticks: { color: textColor, font: { family: 'Vazirmatn', size: 10 } }, grid: { color: gridColor } },
+              x: { ticks: { color: textColor, font: { family: 'Vazirmatn', size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 10. MODALS: POMODORO, FLASHCARDS (LEITNER), FEYNMAN, NOTES, BADGES, RESET
+    // =========================================================================
+    function openPomodoroModal() {
+      openModal('تایمر پومودورو (تمرکز عمیق)', `
+        <div class="text-center space-y-4">
+          <div class="inline-flex gap-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
+            <button data-pomo-min="25" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold ${pomodoroDurationMins === 25 ? 'bg-white dark:bg-slate-900 shadow-sm text-teal-600' : ''}">۲۵ دقیقه</button>
+            <button data-pomo-min="50" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold ${pomodoroDurationMins === 50 ? 'bg-white dark:bg-slate-900 shadow-sm text-teal-600' : ''}">۵۰ دقیقه</button>
+            <button data-pomo-min="15" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold ${pomodoroDurationMins === 15 ? 'bg-white dark:bg-slate-900 shadow-sm text-teal-600' : ''}">۱۵ دقیقه</button>
+          </div>
+          <div id="pomoDisplay" class="text-5xl font-extrabold tracking-widest text-teal-700 dark:text-teal-300 py-4">${formatTime(pomodoroSecondsLeft)}</div>
+          <p class="text-[11px] text-slate-500">با اتمام تایمر، یک نوای ملایم پخش شده و دقایق مطالعه در گزارش تو ثبت می‌شود.</p>
+          <div class="flex gap-2 justify-center">
+            <button id="pomoStartBtn" type="button" class="px-6 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-md">${pomodoroRunning ? 'توقف موقت' : 'شروع تمرکز'}</button>
+            <button id="pomoResetBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">ریست</button>
+            <button id="pomoLogNowBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-xs font-bold">ثبت فوری</button>
+          </div>
+        </div>
+      `, () => {
+        document.querySelectorAll('[data-pomo-min]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            clearInterval(pomodoroInterval);
+            pomodoroRunning = false;
+            pomodoroDurationMins = Number(btn.dataset.pomoMin);
+            pomodoroSecondsLeft = pomodoroDurationMins * 60;
+            updateMiniTimer();
+            openPomodoroModal();
+          });
+        });
+        document.getElementById('pomoStartBtn').addEventListener('click', () => {
+          if (pomodoroRunning) {
+            clearInterval(pomodoroInterval);
+            pomodoroRunning = false;
+            openPomodoroModal();
+          } else {
+            pomodoroRunning = true;
+            pomodoroInterval = setInterval(() => {
+              pomodoroSecondsLeft--;
+              const el = document.getElementById('pomoDisplay');
+              if (el) el.textContent = formatTime(pomodoroSecondsLeft);
+              updateMiniTimer();
+              if (pomodoroSecondsLeft <= 0) {
+                clearInterval(pomodoroInterval);
+                pomodoroRunning = false;
+                logStudyMinutes(pomodoroDurationMins);
+                pomodoroSecondsLeft = pomodoroDurationMins * 60;
+                playChime();
+                updateMiniTimer();
+                closeModal();
+              }
+            }, 1000);
+            openPomodoroModal();
+          }
+        });
+        document.getElementById('pomoResetBtn').addEventListener('click', () => {
+          clearInterval(pomodoroInterval);
+          pomodoroRunning = false;
+          pomodoroSecondsLeft = pomodoroDurationMins * 60;
+          updateMiniTimer();
+          openPomodoroModal();
+        });
+        document.getElementById('pomoLogNowBtn').addEventListener('click', () => {
+          const mins = Math.max(1, Math.round((pomodoroDurationMins * 60 - pomodoroSecondsLeft) / 60) || pomodoroDurationMins);
+          logStudyMinutes(mins);
+          clearInterval(pomodoroInterval);
+          pomodoroRunning = false;
+          pomodoroSecondsLeft = pomodoroDurationMins * 60;
+          updateMiniTimer();
+          closeModal();
+        });
+      });
+    }
+
+    function updateMiniTimer() {
+      const el = document.getElementById('miniTimerText');
+      if (el) el.textContent = pomodoroRunning ? formatTime(pomodoroSecondsLeft) : 'پومودورو';
+    }
+
+    function logStudyMinutes(mins) {
+      state.todayMinutes += mins;
+      state.totalStudyMinutes += mins;
+      if (state.streak === 0) state.streak = 1;
+      addXp(mins, `${toFaDigits(mins)} دقیقه مطالعه ثبت شد!`);
+      render();
+    }
+
+    function openFlashcardModal() {
+      const pool = flashcardState.subject === 'all'
+        ? state.flashcards
+        : state.flashcards.filter(c => c.subject === flashcardState.subject);
+
+      if (!pool.length) {
+        openModal('جعبه لایتنر هوشمند', `<p class="text-xs text-center py-6 text-slate-500">کارتی برای این درس موجود نیست.</p>`);
+        return;
+      }
+      if (flashcardState.index >= pool.length) flashcardState.index = 0;
+      const card = pool[flashcardState.index];
+
+      openModal('جعبه لایتنر (تکرار فاصله‌دار)', `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-teal-700 dark:text-teal-300">${SUBJECTS[card.subject].name} • جعبه ${toFaDigits(card.box)} از ۵</span>
+            <span class="text-slate-400">کارت ${toFaDigits(flashcardState.index + 1)} از ${toFaDigits(pool.length)}</span>
+          </div>
+
+          <div id="fcFlipContainer" class="cursor-pointer perspective-[1000px] ${flashcardState.flipped ? 'flashcard-flipped' : ''}">
+            <div class="flashcard-inner relative w-full h-44">
+              <div class="flashcard-face absolute inset-0 rounded-3xl bg-gradient-to-br from-teal-50 to-emerald-50 dark:from-slate-800 dark:to-slate-800 border-2 border-teal-200 dark:border-teal-700 p-5 flex flex-col items-center justify-center text-center shadow-sm">
+                <span class="text-[10px] font-bold text-teal-600 dark:text-teal-400 mb-2">پرسش بازیابی فعال (برای پاسخ ضربه بزن)</span>
+                <p class="text-sm font-extrabold leading-7">${escapeHtml(card.front)}</p>
+              </div>
+              <div class="flashcard-face flashcard-back absolute inset-0 rounded-3xl bg-teal-600 text-white p-5 flex flex-col items-center justify-center text-center shadow-md">
+                <span class="text-[10px] text-teal-100 mb-2">پاسخ کلیدی</span>
+                <p class="text-xs font-bold leading-7 whitespace-pre-line">${escapeHtml(card.back)}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="fcForgotBtn" type="button" class="py-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-bold">فراموش کردم (جعبه ۱)</button>
+            <button id="fcKnewBtn" type="button" class="py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold">بلد بودم (جعبه بعدی)</button>
+          </div>
+          <button id="fcNewBtn" type="button" class="w-full py-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-[11px] font-bold text-slate-500">+ ساخت کارت جدید لایتنر</button>
+        </div>
+      `, () => {
+        document.getElementById('fcFlipContainer').addEventListener('click', () => {
+          flashcardState.flipped = !flashcardState.flipped;
+          openFlashcardModal();
+        });
+        document.getElementById('fcForgotBtn').addEventListener('click', () => {
+          card.box = 1;
+          flashcardState.flipped = false;
+          flashcardState.index = (flashcardState.index + 1) % pool.length;
+          saveState();
+          openFlashcardModal();
+        });
+        document.getElementById('fcKnewBtn').addEventListener('click', () => {
+          card.box = Math.min(5, card.box + 1);
+          flashcardState.flipped = false;
+          flashcardState.index = (flashcardState.index + 1) % pool.length;
+          addXp(5, `کارت به جعبه ${toFaDigits(card.box)} منتقل شد`);
+          openFlashcardModal();
+        });
+        document.getElementById('fcNewBtn').addEventListener('click', openCreateFlashcardModal);
+      });
+    }
+
+    function openCreateFlashcardModal() {
+      openModal('افزودن کارت لایتنر جدید', `
+        <form id="createFcForm" class="space-y-3">
+          <div>
+            <label class="text-[11px] font-bold block mb-1">درس</label>
+            <select id="fcSubSelect" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+              ${Object.values(SUBJECTS).map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold block mb-1">روی کارت (سوال)</label>
+            <input id="fcFrontIn" required type="text" placeholder="مثلاً: فرمول چگالی چیست؟" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+          </div>
+          <div>
+            <label class="text-[11px] font-bold block mb-1">پشت کارت (پاسخ)</label>
+            <textarea id="fcBackIn" required rows="3" placeholder="پاسخ خلاصه و دقیق..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-2xl bg-teal-600 text-white text-xs font-bold">ذخیره کارت</button>
+        </form>
+      `, () => {
+        document.getElementById('createFcForm').addEventListener('submit', e => {
+          e.preventDefault();
+          state.flashcards.push({
+            id: 'fc' + Date.now(),
+            subject: document.getElementById('fcSubSelect').value,
+            front: document.getElementById('fcFrontIn').value.trim(),
+            back: document.getElementById('fcBackIn').value.trim(),
+            box: 1
+          });
+          addXp(10, 'کارت جدید ساخته شد');
+          flashcardState.subject = 'all';
+          openFlashcardModal();
+        });
+      });
+    }
+
+    function openFeynmanModal(sub) {
+      openModal(`تکنیک فاینمن • ${sub.short}`, `
+        <form id="feynmanForm" class="space-y-3">
+          <div class="bg-amber-50 dark:bg-amber-900/25 border border-amber-200 dark:border-amber-800 rounded-2xl p-3 text-[11px] leading-6 text-amber-900 dark:text-amber-200">
+            مفهومی که یاد گرفتی را به ساده‌ترین زبان ممکن طوری بنویس که انگار برای یک دانش‌آموز راهنمایی توضیح می‌دهی. متن مستقیماً در دفترچه‌ات ذخیره می‌شود!
+          </div>
+          <input id="feynmanTopic" required type="text" placeholder="نام مبحث (مثلاً چرخه قلبی)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+          <textarea id="feynmanText" required rows="4" placeholder="توضیح ساده به زبان خودت..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-2xl bg-teal-600 text-white text-xs font-bold">ذخیره در دفترچه روند تحصیل</button>
+        </form>
+      `, () => {
+        document.getElementById('feynmanForm').addEventListener('submit', e => {
+          e.preventDefault();
+          state.notes.push({
+            id: 'n' + Date.now(),
+            title: `فاینمن: ${document.getElementById('feynmanTopic').value.trim()}`,
+            body: document.getElementById('feynmanText').value.trim(),
+            tag: 'فاینمن',
+            date: getTodayFa()
+          });
+          addXp(20, 'خلاصه فاینمن در دفترچه ثبت شد!');
+          closeModal();
+          render();
+        });
+      });
+    }
+
+    function openAddNoteModal() {
+      openModal('ثبت یادداشت در دفترچه', `
+        <form id="newNoteForm" class="space-y-3">
+          <input id="noteTitleIn" required type="text" placeholder="عنوان یادداشت..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+          <select id="noteTagIn" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+            <option>زیست</option><option>شیمی</option><option>فیزیک</option><option>ریاضی</option><option>فاینمن</option><option>اشکال‌یابی</option>
+          </select>
+          <textarea id="noteBodyIn" required rows="4" placeholder="متن یادداشت، نکته تستی یا تحلیل آزمون..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-2xl bg-teal-600 text-white text-xs font-bold">ثبت یادداشت</button>
+        </form>
+      `, () => {
+        document.getElementById('newNoteForm').addEventListener('submit', e => {
+          e.preventDefault();
+          state.notes.push({
+            id: 'n' + Date.now(),
+            title: document.getElementById('noteTitleIn').value.trim(),
+            tag: document.getElementById('noteTagIn').value,
+            body: document.getElementById('noteBodyIn').value.trim(),
+            date: getTodayFa()
+          });
+          addXp(15, 'یادداشت ذخیره شد');
+          closeModal();
+          render();
+        });
+      });
+    }
+
+    function openBadgesModal() {
+      openModal('نشان‌های موفقیت من', `
+        <div class="grid grid-cols-2 gap-2.5">
+          ${BADGES.map(b => {
+            const unlocked = b.check(state);
+            return `
+              <div class="p-3 rounded-2xl border text-center ${unlocked ? 'bg-amber-50 dark:bg-amber-900/25 border-amber-300 dark:border-amber-700' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 opacity-55'}">
+                <div class="w-9 h-9 mx-auto rounded-full flex items-center justify-center mb-1.5 ${unlocked ? 'bg-amber-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-400'}">
+                  <i data-lucide="${b.icon}" class="w-4 h-4"></i>
+                </div>
+                <p class="text-[11px] font-extrabold">${b.title}</p>
+                <p class="text-[10px] text-slate-500 mt-0.5">${b.desc}</p>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `);
+    }
+
+    function openResetConfirmModal() {
+      openModal('بازنشانی کامل اطلاعات', `
+        <div class="space-y-4 text-center">
+          <p class="text-xs leading-6 text-slate-600 dark:text-slate-300">آیا مطمئن هستی که می‌خواهی تمام پیشرفت‌ها، آزمون‌ها و یادداشت‌های دفترچه پاک شوند؟ پیشنهاد می‌شود قبل از آن یک بکاپ JSON دانلود کنی.</p>
+          <div class="flex gap-2">
+            <button id="cancelResetBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">انصراف</button>
+            <button id="confirmResetBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">بله، پاک شود</button>
+          </div>
+        </div>
+      `, () => {
+        document.getElementById('cancelResetBtn').addEventListener('click', closeModal);
+        document.getElementById('confirmResetBtn').addEventListener('click', () => {
+          state = createInitialState();
+          saveState();
+          closeModal();
+          showToast('تمام اطلاعات بازنشانی شد');
+          render();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 11. BACKUP, EXPORT & DEMO DATA
+    // =========================================================================
+    function downloadJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hamyar-dahom-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('فایل بکاپ JSON دانلود شد');
+    }
+
+    function exportCsvReport() {
+      const lines = ['\uFEFFدرس,فصل,وضعیت,سطح تسلط'];
+      const labels = ['نامشخص', 'نیاز به مرور', 'متوسط', 'تسلط عالی'];
+      Object.values(SUBJECTS).forEach(sub => {
+        sub.chapters.forEach(ch => {
+          const st = state.chapters[ch.id] || { done: false, mastery: 0 };
+          lines.push(`"${sub.name}","${ch.title}","${st.done ? 'تکمیل‌شده' : 'در حال یادگیری'}","${labels[st.mastery]}"`);
+        });
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hamyar-dahom-report-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('گزارش CSV دانلود شد');
+    }
+
+    function copyBackupToClipboard() {
+      const text = JSON.stringify(state);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('کد بکاپ در کلیپ‌بورد کپی شد')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('کد بکاپ کپی شد'); } catch { showToast('کپی ناموفق بود'); }
+      ta.remove();
+    }
+
+    function loadDemoData() {
+      state.demoLoaded = true;
+      state.todayMinutes = 95;
+      state.totalStudyMinutes = 340;
+      state.streak = 6;
+      state.xp = 385;
+      state.chapters.bio1 = { done: true, mastery: 3 };
+      state.chapters.bio2 = { done: true, mastery: 2 };
+      state.chapters.bio3 = { done: true, mastery: 2 };
+      state.chapters.chem1 = { done: true, mastery: 3 };
+      state.chapters.phys1 = { done: true, mastery: 2 };
+      state.chapters.phys2 = { done: true, mastery: 1 };
+      state.chapters.math1 = { done: true, mastery: 3 };
+      state.chapters.math2 = { done: true, mastery: 2 };
+      state.quizHistory = [
+        { id: 'd1', subject: 'bio', subjectLabel: 'زیست‌شناسی ۱', correct: 3, wrong: 1, blank: 0, total: 4, percent: 67, date: 'شنبه ۲۱ آذر' },
+        { id: 'd2', subject: 'chem', subjectLabel: 'شیمی ۱', correct: 2, wrong: 1, blank: 0, total: 3, percent: 56, date: 'سه‌شنبه ۲۴ آذر' },
+        { id: 'd3', subject: 'all', subjectLabel: 'جامع دهم تجربی', correct: 9, wrong: 2, blank: 2, total: 13, percent: 64, date: 'پنج‌شنبه ۲۶ آذر' }
+      ];
+      state.notes = [
+        { id: 'dn1', title: 'خلاصه صدای اول و دوم قلب', tag: 'زیست', body: 'صدای اول (پوم) طولانی‌تر است و به علت بسته شدن دریچه‌های دولختی و سه‌لختی ایجاد می‌شود. صدای دوم (تاک) کوتاه‌تر و به علت بسته شدن سینی‌هاست.', date: 'سه‌شنبه ۲۴ آذر' },
+        { id: 'dn2', title: 'نکته کلیدی تبدیل یکای چگالی', tag: 'فیزیک', body: 'هر وقت عدد چگالی به g/cm³ داده شد، برای تبدیل به واحد SI (kg/m³) کافی است آن را در ۱۰۰۰ ضرب کنم.', date: 'چهارشنبه ۲۵ آذر' }
+      ];
+      saveState();
+      showToast('داده‌های نمونه برای تست گزارش بارگذاری شد!');
+      render();
+    }
+
+    // =========================================================================
+    // 12. BOOTSTRAP & GLOBAL LISTENERS
+    // =========================================================================
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTab(btn.dataset.tab));
+    });
+    document.getElementById('openPomodoroBtn').addEventListener('click', openPomodoroModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', e => {
+      if (e.target.id === 'modalOverlay') closeModal();
+    });
+
+    function toggleDark() {
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyThemeAndFrame();
+      if (state.activeTab === 'notebook') render();
+    }
+    document.getElementById('mobileThemeBtn').addEventListener('click', toggleDark);
+    document.getElementById('desktopThemeBtn').addEventListener('click', toggleDark);
+
+    document.getElementById('toggleFrameBtn').addEventListener('click', () => {
+      state.fullWidthDesktop = !state.fullWidthDesktop;
+      saveState();
+      applyThemeAndFrame();
+    });
+
+    document.getElementById('importBackupInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.chapters) {
+            showToast('ساختار فایل بکاپ معتبر نیست');
+            return;
+          }
+          state = { ...createInitialState(), ...parsed };
+          saveState();
+          applyThemeAndFrame();
+          render();
+          showToast('اطلاعات با موفقیت بازیابی شد!');
+        } catch {
+          showToast('خطا در خواندن فایل JSON');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Sync simulated status bar clock
+    function updateClock() {
+      const el = document.getElementById('statusTime');
+      if (!el) return;
+      const now = new Date();
+      el.textContent = toFaDigits(`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    applyThemeAndFrame();
+    render();
+  </script>
+</body>
+</html>
